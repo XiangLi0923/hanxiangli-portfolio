@@ -1,0 +1,53 @@
+services:
+  # 作品集总站（汇总全部 6 款产品，支持页内沉浸试玩与新窗直达）
+  - type: web
+    name: hanxiangli-zuopinji
+    runtime: static
+    branch: main
+    staticPublishPath: hub
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+
+  # 核心产品 1：食序 FORKCAST（交互演示与公网后端入口）
+  - type: web
+    name: shixu
+    runtime: static
+    branch: main
+    staticPublishPath: apps/shixu
+
+  # 核心产品 2：灵伴 LINGBAN（320ms 悬停交互体验 + 浮光岛巡览 + Windows 下载）
+  - type: web
+    name: lingban
+    runtime: static
+    branch: main
+    staticPublishPath: apps/lingban
+
+  # 核心产品 3：知适 ZhiShi（原文不改入口不同交互案例示意）
+  - type: web
+    name: zhishi
+    runtime: static
+    branch: main
+    staticPublishPath: apps/zhishi
+
+  # 自研作品 1：阿莉的图（真实浏览器 U²-Net ONNX 拼豆图纸生成工具）
+  - type: web
+    name: alidetu
+    runtime: static
+    branch: main
+    staticPublishPath: apps/alidetu
+
+  # 自研作品 2：麦麦食历（离线三方案选餐魔盒）
+  - type: web
+    name: maimaishili
+    runtime: static
+    branch: main
+    staticPublishPath: apps/maimaishili
+
+  # 自研作品 3：阿莉七巧板（CAXA 车间板材下料排样与 DXF R12 导出）
+  - type: web
+    name: aliqiqiaoban
+    runtime: static
+    branch: main
+    staticPublishPath: apps/aliqiqiaoban

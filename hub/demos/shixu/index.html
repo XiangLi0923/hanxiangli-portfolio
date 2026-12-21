@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>食序 FORKCAST · 校园用餐决策与备餐协同系统</title>
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --card: #FFFFFF;
+      --ink: #142029;
+      --muted: #52616D;
+      --line: #E0E4DF;
+      --teal: #184E52;
+      --teal-soft: #E9F3F3;
+      --amber: #C46F23;
+      --amber-soft: #FDF3E8;
+      --red: #B42318;
+      --red-soft: #FEECEB;
+      --green: #1B6B46;
+      --green-soft: #E8F6EF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.55;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 26px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 20px;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; display: inline; }
+    .brand span { font-size: 13px; color: var(--teal); font-weight: 600; margin-left: 8px; }
+    .links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover { background: #103A3D; color: #fff; }
+    .btn.warn { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn.danger { background: var(--red-soft); color: var(--red); border-color: #F5C2BE; }
+
+    .banner {
+      background: #FFFDF7; border: 1px solid #E9DEC9; border-left: 3px solid var(--teal);
+      border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #475569; margin-bottom: 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .dual-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 880px) { .dual-grid, .metrics { grid-template-columns: 1fr !important; } }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .tag { font-size: 11px; letter-spacing: 0.9px; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 4px; }
+    h2 { font-size: 18px; margin-bottom: 10px; }
+
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+    .ctrl { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+    .ctrl label { display: block; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .ctrl input[type="range"] { width: 100%; accent-color: var(--teal); }
+    .ctrl select { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+
+    .meal-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .meal-card {
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff;
+    }
+    .meal-card.selected { border-color: var(--teal); background: var(--teal-soft); }
+    .meal-card.soldout { opacity: 0.65; background: #FAF7F7; border-style: dashed; }
+    .meal-title { font-weight: 700; font-size: 14.5px; }
+    .meal-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chip { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600; margin-left: 6px; }
+    .chip.ok { background: var(--green-soft); color: var(--green); }
+    .chip.bad { background: var(--red-soft); color: var(--red); }
+    .chip.info { background: var(--amber-soft); color: var(--amber); }
+
+    .intent-box {
+      background: #F4F8F8; border: 1px solid #CFE2E2; border-radius: 10px; padding: 12px;
+      font-size: 13px; margin-bottom: 12px;
+    }
+    .clock-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #132126; color: #F1F5F9; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+    }
+    .clock-bar strong { color: #7CE0B5; font-size: 15px; }
+    .proposal-card {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 13px; margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .audit-log {
+      background: #101A1F; color: #CBD5E1; font-family: Consolas, monospace; font-size: 11.5px;
+      border-radius: 8px; padding: 10px 12px; max-height: 150px; overflow-y: auto; line-height: 1.55;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .m-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+    .m-card .v { font-size: 20px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+    .m-card .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>食序 FORKCAST</h1>
+        <span>校园用餐决策与备餐协同系统 · V1.0</span>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://forkcast-campus.onrender.com/" target="_blank" rel="noopener">↗ 打开 Render 线上后端</a>
+        <a class="btn" href="https://github.com/XiangLi0923/FORKCAST/tree/0427ea264b29611087c082af6a56b14e81b9c50d" target="_blank" rel="noopener">GitHub 固定基线 ↗</a>
+      </div>
+    </header>
+
+    <div class="banner">
+      <span><strong>交互说明：</strong>下方为对应固定基线 <code>0427ea2</code> 规则引擎的前端双端沙盒（零冷启动等待，可直接体验「售罄保留原意向 → 授权披露 → 人工审批 3 vs 0 份下窗回流」完整闭环）。全部数据为模拟校园数据，非校方正式部署。</span>
+      <button class="btn" id="btnResetAll">重置演示状态</button>
+    </div>
+
+    <section class="dual-grid">
+      <!-- C-side Student -->
+      <div class="panel">
+        <div class="tag">C-Side · 学生端决策工作台</div>
+        <h2>硬约束筛选 · 售罄重规划不替人做主</h2>
+        <div class="controls">
+          <div class="ctrl">
+            <label>预算上限：<strong id="lblBudget">¥20</strong></label>
+            <input type="range" id="inBudget" min="12" max="30" value="20" />
+          </div>
+          <div class="ctrl">
+            <label>可用时间：<strong id="lblTime">45 分钟</strong></label>
+            <input type="range" id="inTime" min="15" max="60" step="5" value="45" />
+          </div>
+          <div class="ctrl">
+            <label>过敏/禁忌硬过滤</label>
+            <select id="inAllergy">
+              <option value="none">无特殊忌口</option>
+              <option value="spicy">忌辣</option>
+              <option value="peanut">忌花生</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="intent-box" id="intentBox">
+          <strong>当前意向：</strong>尚未选餐。请从下方满足硬约束的餐次中选择，并开启授权分享以联动右侧运营端。
+        </div>
+
+        <div class="meal-list" id="mealList"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+            <input type="checkbox" id="chkShare" /> 授权分享需求信号给食堂运营（默认关闭，随时可撤回）
+          </label>
+        </div>
+      </div>
+
+      <!-- B-side Ops -->
+      <div class="panel">
+        <div class="tag">B-Side · 食堂运营审批与供给回流</div>
+        <h2>受控备餐提案 · 审批对照（3 vs 0 份）</h2>
+
+        <div class="clock-bar">
+          <div>当前模拟供餐窗：<strong id="clockLabel">W1 · 11:30 午市前半段</strong></div>
+          <span style="font-size:12px;color:#94A3B8;" id="duckStockBadge">烤鸭饭库存：2 份</span>
+        </div>
+
+        <div class="proposal-card" id="opsDemandCard">
+          <strong>聚合需求信号（P/I/A 分层）：</strong><br />
+          <span id="opsDemandText" style="color:var(--muted);">当前未收到授权信号（学生默认未授权或未触发售罄缺口）。</span>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn danger" id="btnSoldOut">① 模拟烤鸭饭售罄（库存→0）</button>
+          <button class="btn primary" id="btnApprove" disabled>② 人工批准下窗补备 +3 份</button>
+          <button class="btn warn" id="btnNextWindow">③ 推进至 W2（12:00 下一供餐窗）</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">受控审批与 MCP 审计回执日志</div>
+        <div class="audit-log" id="auditLog">[11:30] SIMULATION 初始化完成 · 授权默认关闭 · W1 烤鸭饭=2份</div>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="m-card"><div class="v">18 / 18</div><div class="l">固定边界情境精确匹配（0/17 违规）</div></div>
+      <div class="m-card"><div class="v">3 vs 0 份</div><div class="l">审批/未审批下一窗供给对照</div></div>
+      <div class="m-card"><div class="v">78 / 78</div><div class="l">真实本地 HTTP 闭环断言通过</div></div>
+      <div class="m-card"><div class="v">107 + 9</div><div class="l">单元测试 + MCP 权限边界回归</div></div>
+    </section>
+  </div>
+
+  <script>
+    const baseMeals = [
+      { id: 'duck', name: '广式烤鸭饭', price: 18, time: 20, stock: 2, tags: ['招牌', '清淡'], allergens: [] },
+      { id: 'beef', name: '番茄肥牛滑蛋饭', price: 20, time: 25, stock: 6, tags: ['稳妥', '清淡'], allergens: [] },
+      { id: 'mala', name: '川味口水鸡套餐', price: 16, time: 18, stock: 5, tags: ['微辣', '快捷'], allergens: ['spicy', 'peanut'] },
+      { id: 'noodle', name: '清汤牛肉面', price: 14, time: 15, stock: 8, tags: ['低预算', '极速'], allergens: [] }
+    ];
+
+    let state = {
+      window: 'W1',
+      meals: JSON.parse(JSON.stringify(baseMeals)),
+      originalIntent: null,
+      activeChoice: null,
+      shared: false,
+      soldOutTriggered: false,
+      approved: false
+    };
+
+    const logBox = document.getElementById('auditLog');
+    function addLog(msg) {
+      logBox.innerHTML += '<br/>' + msg;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function render() {
+      const budget = +document.getElementById('inBudget').value;
+      const maxTime = +document.getElementById('inTime').value;
+      const allergy = document.getElementById('inAllergy').value;
+      document.getElementById('lblBudget').textContent = '¥' + budget;
+      document.getElementById('lblTime').textContent = maxTime + ' 分钟';
+
+      const duck = state.meals.find(m => m.id === 'duck');
+      document.getElementById('duckStockBadge').textContent = '烤鸭饭库存：' + duck.stock + ' 份';
+      document.getElementById('clockLabel').textContent = state.window === 'W1' ? 'W1 · 11:30 午市前半段' : 'W2 · 12:00 下一供餐窗';
+
+      const list = document.getElementById('mealList');
+      list.innerHTML = '';
+      let feasibleCount = 0;
+
+      state.meals.forEach(m => {
+        const violated = [];
+        if (m.price > budget) violated.push('超预算');
+        if (m.time > maxTime) violated.push('超时');
+        if (allergy !== 'none' && m.allergens.includes(allergy)) violated.push('触发忌口');
+        const soldOut = m.stock <= 0;
+        const ok = violated.length === 0 && !soldOut;
+        if (ok) feasibleCount++;
+
+        const div = document.createElement('div');
+        div.className = 'meal-card' + (state.activeChoice === m.id ? ' selected' : '') + (soldOut ? ' soldout' : '');
+        const chip = soldOut
+          ? '<span class="chip bad">已售罄</span>'
+          : (violated.length ? '<span class="chip bad">硬约束排除：' + violated.join('/') + '</span>' : '<span class="chip ok">可行 · 余 ' + m.stock + ' 份</span>');
+        div.innerHTML = `
+          <div>
+            <div class="meal-title">${m.name} ${chip}</div>
+            <div class="meal-meta">¥${m.price} · 预计 ${m.time} 分钟 · ${m.tags.join(' / ')}</div>
+          </div>
+          <button class="btn ${state.activeChoice === m.id ? 'primary' : ''}" ${!ok ? 'disabled' : ''}>
+            ${state.activeChoice === m.id ? '已选定' : '确认选餐'}
+          </button>`;
+        const btn = div.querySelector('button');
+        btn.addEventListener('click', () => {
+          if (!state.originalIntent) state.originalIntent = m.id;
+          state.activeChoice = m.id;
+          addLog(`[${state.window}] C端学生显式选餐：${m.name}（原意向=${mealName(state.originalIntent)}）`);
+          render();
+        });
+        list.appendChild(div);
+      });
+
+      if (feasibleCount === 0) {
+        list.innerHTML += '<div style="padding:12px;border-radius:8px;background:var(--red-soft);color:var(--red);font-size:13px;">当前硬约束下无可行餐次：系统拒绝放宽硬约束强行推荐，请调整预算或时间。</div>';
+      }
+
+      // Intent box
+      const ib = document.getElementById('intentBox');
+      if (!state.originalIntent) {
+        ib.innerHTML = '<strong>推荐体验流程：</strong>先选「广式烤鸭饭」→ 勾选下方授权分享 → 右侧点击①模拟售罄 → 观察原意向保留与②人工审批对照。';
+      } else if (state.soldOutTriggered && state.window === 'W1' && state.originalIntent === 'duck') {
+        ib.innerHTML = `<strong>售罄重规划（保留原意向）：</strong>原意向 <strong>广式烤鸭饭</strong> 已售罄，系统未擅自替你改单；当前建议改选「番茄肥牛滑蛋饭」（¥20 / 25分钟），你当前确认：<strong>${state.activeChoice === 'duck' ? '尚未手动换餐' : mealName(state.activeChoice)}</strong>。`;
+      } else if (state.window === 'W2' && state.approved) {
+        ib.innerHTML = `<strong>下一供餐窗回流生效：</strong>经 B 端人工审批，W2 <strong>广式烤鸭饭恢复 3 份供给</strong>，学生端推荐已重新点亮！`;
+      } else if (state.window === 'W2' && !state.approved) {
+        ib.innerHTML = `<strong>未审批对照组结果：</strong>B 端未批准补备提案，W2 <strong>广式烤鸭饭供给仍为 0 份</strong>（不会黑盒自动加库存）。`;
+      } else {
+        ib.innerHTML = `<strong>已记录学生意向：</strong>${mealName(state.originalIntent)}（当前确认：${mealName(state.activeChoice)}）。`;
+      }
+
+      // Ops panel
+      const opsText = document.getElementById('opsDemandText');
+      const btnApprove = document.getElementById('btnApprove');
+      if (state.shared && state.soldOutTriggered && state.window === 'W1') {
+        if (state.approved) {
+          opsText.innerHTML = '<span style="color:var(--green);font-weight:700;">已获人工批准：</span>提案 PROP-W2-DUCK（下窗补备广式烤鸭饭 +3 份，原料与产能校验通过，等待推进至 W2 生效）。';
+          btnApprove.disabled = true;
+        } else {
+          opsText.innerHTML = '检测到授权售罄需求缺口：<strong>广式烤鸭饭</strong>（意向信号聚合达阈值）。受原料与产能约束，系统生成备餐提案：<strong>W2 补备 +3 份</strong>，等待人工审批确认。';
+          btnApprove.disabled = false;
+        }
+      } else if (state.window === 'W2') {
+        opsText.innerHTML = state.approved
+          ? '<span style="color:var(--green);font-weight:700;">APPLIED：</span>W2 广式烤鸭饭生效供给 <strong>3 份</strong>，审计链与学生端推荐已同步。'
+          : '<span style="color:var(--amber);font-weight:700;">对照组（未审批）：</span>无人工回执，W2 广式烤鸭饭供给保持 <strong>0 份</strong>。';
+        btnApprove.disabled = true;
+      } else {
+        opsText.textContent = state.shared
+          ? '已开启授权分享。点击下方①模拟售罄后，运营端将聚合缺口并生成受控备餐提案。'
+          : '未收到授权信号（学生默认未授权；即使售罄，未经授权的数据绝不进入运营聚合）。';
+        btnApprove.disabled = true;
+      }
+    }
+
+    function mealName(id) {
+      const m = baseMeals.find(x => x.id === id);
+      return m ? m.name : '未选择';
+    }
+
+    ['inBudget', 'inTime', 'inAllergy'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    document.getElementById('chkShare').addEventListener('change', e => {
+      state.shared = e.target.checked;
+      addLog(`[${state.window}] 学生${state.shared ? '开启' : '撤回'}需求信号分享授权`);
+      render();
+    });
+
+    document.getElementById('btnSoldOut').addEventListener('click', () => {
+      state.meals.find(m => m.id === 'duck').stock = 0;
+      state.soldOutTriggered = true;
+      addLog('[W1] 窗口事件：广式烤鸭饭售罄（库存 2 → 0），触发 C 端可解释重规划');
+      render();
+    });
+
+    document.getElementById('btnApprove').addEventListener('click', () => {
+      state.approved = true;
+      addLog('[W1] B端人工审批确认：confirm_ops_action(+3份) → CONFIRMED，绑定幂等回执与原料预留');
+      render();
+    });
+
+    document.getElementById('btnNextWindow').addEventListener('click', () => {
+      state.window = 'W2';
+      state.meals.find(m => m.id === 'duck').stock = state.approved ? 3 : 0;
+      addLog(state.approved
+        ? '[W2 12:00] 提案生效 APPLIED：烤鸭饭供给=3份，学生端推荐恢复'
+        : '[W2 12:00] 未审批对照：无有效回执，烤鸭饭供给=0份');
+      render();
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      state = { window: 'W1', meals: JSON.parse(JSON.stringify(baseMeals)), originalIntent: null, activeChoice: null, shared: false, soldOutTriggered: false, approved: false };
+      document.getElementById('chkShare').checked = false;
+      document.getElementById('inBudget').value = 20;
+      document.getElementById('inTime').value = 45;
+      document.getElementById('inAllergy').value = 'none';
+      logBox.innerHTML = '[11:30] SIMULATION 已重置 · 授权默认关闭 · W1 烤鸭饭=2份';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵伴 LINGBAN · 低打扰 AI 工作陪伴桌宠与浮光岛</title>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --card: #FFFFFF;
+      --ink: #132126;
+      --muted: #52626B;
+      --line: #E3E0D7;
+      --teal: #184A4E;
+      --teal-dark: #0F3235;
+      --mint: #7CE0B5;
+      --amber: #E5A95C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 24px;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; display: inline; }
+    .brand span { font-size: 13px; color: var(--teal); font-weight: 600; margin-left: 10px; }
+    .dl-btn {
+      background: var(--teal); color: #fff; text-decoration: none;
+      padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dl-btn:hover { background: var(--teal-dark); }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-bottom: 26px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    .tag { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 6px; }
+    h2 { font-size: 24px; line-height: 1.3; margin-bottom: 10px; }
+    h3 { font-size: 17px; margin-bottom: 8px; }
+    p.sub { font-size: 14px; color: var(--muted); }
+
+    /* Desktop Hover Simulator */
+    .desktop-stage {
+      position: relative; height: 320px; border-radius: 12px; overflow: hidden;
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      border: 1px solid #2A384C; padding: 16px; color: #E2E8F0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .mock-ide {
+      font-family: Consolas, monospace; font-size: 12px; color: #94A3B8;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; padding: 12px; max-width: 340px;
+    }
+    .mock-ide .hl { color: #7CE0B5; }
+    .pet-zone {
+      position: absolute; right: 24px; bottom: 18px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .glance-card {
+      width: 268px; background: rgba(15, 50, 53, 0.96); color: #F1F5F9;
+      border: 1px solid rgba(124, 224, 181, 0.35); border-radius: 12px; padding: 13px 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      opacity: 0; transform: translateY(8px) scale(0.97); pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .glance-card.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .gc-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .gc-head span.ts { color: #94B8B3; font-weight: 400; font-size: 11px; }
+    .gc-bar-row { margin-bottom: 7px; font-size: 11.5px; }
+    .gc-bar-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .gc-track { height: 6px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; }
+    .gc-fill { height: 100%; background: var(--mint); border-radius: 999px; }
+    .gc-err { font-size: 12px; color: #FCD38D; background: rgba(255,255,255,0.06); padding: 8px 10px; border-radius: 7px; margin-bottom: 8px; }
+    .gc-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .gc-btn {
+      flex: 1; text-align: center; font-size: 11.5px; font-weight: 600; padding: 5px 8px;
+      border-radius: 7px; border: none; cursor: pointer;
+    }
+    .gc-btn.main { background: var(--mint); color: #0F3235; }
+    .gc-btn.sec { background: rgba(255,255,255,0.12); color: #E2E8F0; }
+
+    .pet-avatar {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #BCECD7, #53A58E);
+      border: 3px solid var(--mint); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; cursor: pointer; user-select: none; position: relative;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: transform 0.15s;
+    }
+    .pet-avatar:hover { transform: scale(1.06); }
+    .pet-hint {
+      position: absolute; bottom: -2px; right: -4px; background: #0F3235; color: var(--mint);
+      font-size: 10px; padding: 1px 5px; border-radius: 999px; border: 1px solid var(--mint);
+    }
+    .sim-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .pill-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .sim-log { margin-top: 10px; font-size: 12.5px; color: var(--teal); min-height: 20px; font-weight: 500; }
+
+    /* Gallery */
+    .gallery-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+    .shot-frame {
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #121A20;
+      display: flex; align-items: center; justify-content: center; min-height: 360px; max-height: 460px;
+    }
+    .shot-frame img { max-width: 100%; max-height: 460px; object-fit: contain; display: block; }
+    .shot-caption {
+      margin-top: 12px; padding: 12px 14px; background: var(--bg); border-radius: 10px;
+      font-size: 13.5px; color: var(--ink); border: 1px solid var(--line);
+    }
+    .meta-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px;
+    }
+    @media (max-width: 720px) { .meta-strip { grid-template-columns: repeat(2, 1fr); } }
+    .meta-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .meta-card .v { font-size: 18px; font-weight: 700; color: var(--teal); }
+    .meta-card .l { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>灵伴 LINGBAN</h1>
+        <span>低打扰 AI 工作陪伴桌宠与浮光岛</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="dl-btn" href="https://github.com/XiangLi0923/LINGBAN/releases/tag/v0.11.0-desktop.3" target="_blank" rel="noopener">⬇ 下载 Windows 预发布版 v0.11.0-desktop.3</a>
+        <a class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;" href="https://github.com/XiangLi0923/LINGBAN" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <!-- Interactive Hover Simulator -->
+      <div class="panel">
+        <div class="tag">Interactive Prototype · 悬停低打扰体验模拟</div>
+        <h3>把鼠标停在右下角灵伴身上 320ms 试试</h3>
+        <p class="sub" style="margin-bottom:12px;">快速划过不会误弹；停留满 320ms 无焦点展开只读额度浮卡；随时可切换未知态、专注抑制或关闭读取。</p>
+
+        <div class="desktop-stage">
+          <div class="mock-ide">
+            <div><span class="hl">// 模拟编码工作区（保持前台焦点不被抢占）</span></div>
+            <div>const focusMode = true;</div>
+            <div>// 无需切去浏览器，余光悬停即可看 Codex 额度</div>
+          </div>
+
+          <div class="pet-zone" id="petZone">
+            <div class="glance-card" id="glanceCard"></div>
+            <div class="pet-avatar" id="petAvatar" title="悬停 320ms 展开额度浮卡">
+              🌱<span class="pet-hint" id="petBadge">66%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <button class="pill-btn active" data-mode="official">官方双周期返回</button>
+          <button class="pill-btn" data-mode="offline">空账号/未知态</button>
+          <button class="pill-btn" data-mode="focus">专注模式（抑制悬停）</button>
+          <button class="pill-btn" data-mode="off">关闭读取开关</button>
+        </div>
+        <div class="sim-log" id="simLog">提示：快速划过灵伴不展开；悬停满 320ms 自动浮现（不抢前台焦点）。</div>
+      </div>
+
+      <!-- Product Decisions -->
+      <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="tag">Product Philosophy</div>
+          <h2>克制做减法，让陪伴不成为打扰。</h2>
+          <p class="sub" style="margin-bottom:14px;">早期构想曾想做宏大的“第三元世界与全能聊天 Agent”，单枪匹马迭代中果断收敛：砍掉强制签到、弹窗任务与聊天套壳，回归高频 AI 工作者最真实的两个时刻——<strong>工作时一眼看清只读额度，休息时主动进岛照料伙伴</strong>。</p>
+          <ul style="font-size:13.5px;color:#2A3942;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>只读官方口径：</strong>仅读取本机已签名 Codex 客户端额度，未知不编造，绝不将 DeepSeek API 金额混算成滚动额度。</li>
+            <li><strong>默认关闭与可撤回：</strong>待办、会议、天气、DeepSeek 默认不启用，撤回后立即停止请求并丢弃在途延迟结果。</li>
+            <li><strong>双端连续感：</strong>C# 桌宠与 Godot 浮光岛共享照料进度，在萤灯广场合做的灯可挂回小屋窗边，重启依然常亮。</li>
+          </ul>
+        </div>
+        <div style="margin-top:14px;padding:10px 12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--muted);">
+          <strong>公开包 SHA-256：</strong><code>7ccf9c3d...35b0a2d</code>（105.1 MB 独立解压即跑，含完整 <code>GODOT-LICENSES.txt</code>；旧工程部分美术素材商业再发行许可待确认）。
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Screenshots Explorer -->
+    <section class="panel">
+      <div class="tag">Real Windows Build Captures · 2026-12-21 实机复验截图</div>
+      <h3>双端界面与浮光岛实拍巡览</h3>
+      <div class="gallery-tabs" id="galleryTabs">
+        <button class="pill-btn active" data-img="shots/lamp.png" data-cap="窗边小屋（挂灯回访）：广场合做的灯已挂回窗边、花圃盛开、照料阶段升级为「默契」，重启后状态完整保留。">🏮 窗边挂灯</button>
+        <button class="pill-btn" data-img="shots/plaza.png" data-cap="萤灯广场：带着灵伴与居民小灰选材合做一盏灯——「广场的灯，照得见我们的窗」，靠情感痕迹而非惩罚留住用户。">✨ 萤灯广场</button>
+        <button class="pill-btn" data-img="shots/home.png" data-cap="浮光岛初始小屋：通过工作卡或托盘主动进岛，按 F10 一键返回桌面，原型 16 格草稿已清空。">🏡 浮光岛小屋</button>
+        <button class="pill-btn" data-img="shots/work.png" data-cap="Windows 桌宠工作卡（125% 实屏）：集成喂食/清洁/专注/进岛/工作与连接，空账号清晰提示查询时间与官方入口。">📋 桌宠工作卡</button>
+        <button class="pill-btn" data-img="shots/sample-125.png" data-cap="320ms 悬停轻浮卡：双周期已用/余量与本地重置时间一目了然，底部保留显式「进入浮光岛」入口。">⏱ 悬停额度卡</button>
+        <button class="pill-btn" data-img="shots/sources.png" data-cap="来源说明面板：严格分离 Codex 滚动额度、DeepSeek API 余额与未连接平台，绝不扫描浏览器与私聊。">🔒 来源与隐私</button>
+      </div>
+      <div class="shot-frame"><img id="shotImg" src="shots/lamp.png" alt="灵伴实拍" /></div>
+      <div class="shot-caption" id="shotCap">窗边小屋（挂灯回访）：广场合做的灯已挂回窗边、花圃盛开、照料阶段升级为「默契」，重启后状态完整保留。</div>
+    </section>
+
+    <section class="meta-strip">
+      <div class="meta-card"><div class="v">45 / 45</div><div class="l">实机桌宠交互与重启复验</div></div>
+      <div class="meta-card"><div class="v">21 / 21</div><div class="l">权限 DPAPI 与撤回保护测试</div></div>
+      <div class="meta-card"><div class="v">18 / 18</div><div class="l">90 天无衰减与旧档合并守恒</div></div>
+      <div class="meta-card"><div class="v">2 周期</div><div class="l">悬停直读本机官方客户端返回</div></div>
+    </section>
+  </div>
+
+  <script>
+    let mode = 'official';
+    let hoverTimer = null;
+    const card = document.getElementById('glanceCard');
+    const avatar = document.getElementById('petAvatar');
+    const badge = document.getElementById('petBadge');
+    const log = document.getElementById('simLog');
+    const zone = document.getElementById('petZone');
+
+    function renderCard() {
+      if (mode === 'official') {
+        badge.textContent = '66%';
+        badge.style.display = 'inline';
+        card.innerHTML = `
+          <div class="gc-head"><span>Codex · 账号额度</span><span class="ts">官方返回 · 刚刚</span></div>
+          <div class="gc-bar-row"><div class="gc-bar-top"><span>5 小时 已用 34%</span><span style="color:#7CE0B5">余 66%</span></div><div class="gc-track"><div class="gc-fill" style="width:34%"></div></div></div>
+          <div class="gc-bar-row"><div class="gc-bar-top"><span>每周 已用 71%</span><span style="color:#7CE0B5">余 29%</span></div><div class="gc-track"><div class="gc-fill" style="width:71%"></div></div></div>
+          <div style="font-size:11px;color:#94B8B3;">熟悉 · 开心 · 可吃点心</div>
+          <div class="gc-foot"><button class="gc-btn main" onclick="alert('正式 Windows 版将从桌宠平滑拉起 Godot 浮光岛，按 F10 返回桌面。')">进入浮光岛</button><button class="gc-btn sec" onclick="document.getElementById('glanceCard').classList.remove('open')">收起</button></div>`;
+      } else if (mode === 'offline') {
+        badge.textContent = '?';
+        badge.style.display = 'inline';
+        card.innerHTML = `
+          <div class="gc-head"><span>Codex · 账号额度</span><span class="ts">查询 · 刚刚</span></div>
+          <div class="gc-err">未读到本机已签名 Codex 额度，请检查登录或网络。<br/>不编造数值 · 可打开官方用量页 ↗</div>
+          <div class="gc-foot"><button class="gc-btn main" onclick="alert('空账号不影响离线照料与浮光岛体验！')">进入浮光岛</button><button class="gc-btn sec" onclick="document.getElementById('glanceCard').classList.remove('open')">收起</button></div>`;
+      } else if (mode === 'off') {
+        badge.style.display = 'none';
+        card.innerHTML = `
+          <div class="gc-head"><span>Codex 读取已关闭</span><span class="ts">已清空内存读数</span></div>
+          <div style="font-size:12px;color:#CBD5E1;margin-bottom:8px;">已停止后台请求，仅保留本地桌面陪伴与浮光岛入口。</div>
+          <div class="gc-foot"><button class="gc-btn main" onclick="alert('本地浮光岛完全离线可用。')">进入浮光岛</button><button class="gc-btn sec" onclick="document.getElementById('glanceCard').classList.remove('open')">收起</button></div>`;
+      }
+    }
+    renderCard();
+
+    avatar.addEventListener('mouseenter', () => {
+      if (mode === 'focus') {
+        log.textContent = '专注模式生效中：悬停已被主动抑制，绝不打断心流。';
+        return;
+      }
+      log.textContent = '计时中… 停留满 320ms 展开（若此时移开将不会误弹）';
+      hoverTimer = setTimeout(() => {
+        renderCard();
+        card.classList.add('open');
+        log.textContent = '已满 320ms：无焦点展开浮卡（工作区焦点未被抢占）。移出区域自动收起。';
+      }, 320);
+    });
+
+    zone.addEventListener('mouseleave', () => {
+      if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+      if (!card.classList.contains('open') && mode !== 'focus') {
+        log.textContent = '快速划过（<320ms）：浮卡保持关闭，防误触生效。';
+      }
+      card.classList.remove('open');
+    });
+
+    document.querySelectorAll('.sim-controls .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sim-controls .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        card.classList.remove('open');
+        renderCard();
+        log.textContent = mode === 'focus'
+          ? '已切至「专注模式」：现在把鼠标悬停在灵伴上，观察浮卡如何静默不打扰。'
+          : '已切换状态，请把鼠标移到右下角灵伴身上停留 320ms 体验。';
+      });
+    });
+
+    document.querySelectorAll('#galleryTabs .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#galleryTabs .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('shotImg').src = btn.dataset.img;
+        document.getElementById('shotCap').textContent = btn.dataset.cap;
+      });
+    });
+  </script>
+</body>
+</html>

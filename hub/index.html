@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>韩湘黎 · AI 产品作品集与在线试玩</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F2F0EA;
+      --ink: #131B23;
+      --muted: #54626F;
+      --line: #E5E2D9;
+      --teal: #184D53;
+      --teal-dark: #10373C;
+      --teal-soft: #EAF3F4;
+      --amber: #C67B2F;
+      --amber-soft: #FBF2E6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(247, 246, 242, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--teal);
+      box-shadow: 0 0 0 4px var(--teal-soft);
+    }
+    .nav-brand strong { font-size: 15.5px; letter-spacing: 0.4px; }
+    .nav-brand span { font-size: 12.5px; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .nav-links a { text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-cta {
+      background: var(--teal); color: #fff !important; padding: 7px 14px; border-radius: 9px;
+      font-weight: 600 !important; font-size: 13px;
+    }
+    .nav-cta:hover { background: var(--teal-dark); }
+    @media (max-width: 760px) { .nav-links a.hide-sm { display: none; } }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 36px 24px 80px; }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 24px; align-items: stretch;
+      margin-bottom: 52px;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    .hero-main {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .profile-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: center top;
+      border: 1px solid var(--line); flex-shrink: 0;
+    }
+    .profile-meta .name { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .role-pill {
+      font-size: 11.5px; font-weight: 600; color: var(--teal); background: var(--teal-soft);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .profile-meta .school { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .hero h1 {
+      font-size: 31px; line-height: 1.28; letter-spacing: -0.4px; margin-bottom: 14px; color: #0F172A;
+    }
+    .hero h1 em { font-style: normal; color: var(--teal); }
+    .hero-desc { font-size: 14.5px; color: var(--muted); margin-bottom: 22px; max-width: 580px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      cursor: pointer; text-decoration: none; transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-1px); }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.primary:hover { background: var(--teal-dark); color: #fff; }
+    .btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* Quick Launcher Card */
+    .launcher {
+      background: #132126; color: #F1F5F9; border-radius: 20px; padding: 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid #20343B;
+    }
+    .launcher-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .launcher-head span { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: #8AC8BC; font-weight: 700; }
+    .launcher-list { display: flex; flex-direction: column; gap: 8px; }
+    .launch-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 11px; padding: 10px 13px; cursor: pointer; transition: all 0.15s;
+    }
+    .launch-item:hover { background: rgba(124, 224, 181, 0.12); border-color: rgba(124, 224, 181, 0.4); }
+    .launch-item .left strong { font-size: 13.5px; display: block; color: #FFFFFF; }
+    .launch-item .left small { font-size: 11.5px; color: #9CB4BD; }
+    .launch-slug {
+      font-family: Consolas, monospace; font-size: 11.5px; color: #7CE0B5;
+      background: rgba(124, 224, 181, 0.12); padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .launcher-foot {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex; justify-content: space-between; font-size: 12px; color: #9CB4BD;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .sec-head .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--teal); font-weight: 700; margin-bottom: 4px; }
+    .sec-head h2 { font-size: 24px; letter-spacing: -0.3px; }
+    .sec-head p { font-size: 13.5px; color: var(--muted); max-width: 520px; }
+
+    /* Filter Bar */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Core 3 Cards */
+    .core-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 52px; }
+    @media (max-width: 980px) { .core-grid, .tools-grid, .pillar-grid { grid-template-columns: 1fr !important; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(19, 27, 35, 0.07); }
+    .card-visual {
+      height: 185px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+      background: #132126; display: flex; align-items: center; justify-content: center;
+    }
+    .card-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .visual-poster {
+      width: 100%; height: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      color: #F8FAFC;
+    }
+    .visual-poster.shixu { background: linear-gradient(135deg, #16484C 0%, #0E2B30 100%); }
+    .visual-poster.zhishi { background: linear-gradient(135deg, #2C3E50 0%, #1C2733 100%); }
+    .poster-top { display: flex; justify-content: space-between; font-size: 11.5px; color: #A6D8CE; font-weight: 600; }
+    .poster-main { font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .poster-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .poster-chip { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.12); color: #E2E8F0; }
+    .card-badge {
+      position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; background: rgba(19, 27, 35, 0.78); color: #fff;
+      backdrop-filter: blur(6px);
+    }
+    .card-body { padding: 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .card-title-row h3 { font-size: 17.5px; }
+    .card-role { font-size: 11.5px; color: var(--teal); font-weight: 600; white-space: nowrap; }
+    .card-summary { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    .proof-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 12px; font-size: 12.2px; color: #2D3B46; margin-bottom: 16px;
+    }
+    .proof-box strong { color: var(--teal); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-actions .btn { flex: 1; }
+
+    /* Small Tools Grid */
+    .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 56px; }
+
+    /* Philosophy Pillars */
+    .pillar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 52px; }
+    .pillar {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+    }
+    .pillar .idx { font-size: 11px; font-weight: 700; color: var(--amber); margin-bottom: 6px; font-family: Consolas, monospace; }
+    .pillar h4 { font-size: 15px; margin-bottom: 6px; }
+    .pillar p { font-size: 12.8px; color: var(--muted); }
+
+    /* Footer */
+    .footer {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 26px 28px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer h3 { font-size: 18px; margin-bottom: 4px; }
+    .footer p { font-size: 13.5px; color: var(--muted); }
+
+    /* Interactive Demo Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 30, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-shell {
+      width: min(1240px, 100%); height: min(88vh, 880px);
+      background: #fff; border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .modal-bar {
+      background: #132126; color: #F1F5F9; padding: 11px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .modal-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .m-tab {
+      background: rgba(255,255,255,0.08); color: #CBD5E1; border: 1px solid rgba(255,255,255,0.1);
+      padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .m-tab.active { background: #7CE0B5; color: #10373C; border-color: #7CE0B5; }
+    .modal-right { display: flex; align-items: center; gap: 8px; }
+    .modal-right a, .modal-right button {
+      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    .modal-right button:hover, .modal-right a:hover { background: rgba(255,255,255,0.2); }
+    .modal-iframe { flex: 1; width: 100%; border: none; background: #fff; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">
+        <span class="nav-dot"></span>
+        <strong>韩湘黎 · Portfolio</strong>
+        <span>AI 产品策划与独立交付</span>
+      </a>
+      <div class="nav-links">
+        <a href="#core" class="hide-sm">核心产品</a>
+        <a href="#tools" class="hide-sm">其他自研作品</a>
+        <a href="#philosophy" class="hide-sm">产品观</a>
+        <a href="assets/HanXiangli_Resume_V1.3.pdf" target="_blank" rel="noopener">一页简历 PDF</a>
+        <a href="https://github.com/XiangLi0923" target="_blank" rel="noopener" class="nav-cta">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-main">
+        <div>
+          <div class="profile-row">
+            <img class="avatar" src="assets/avatar.png" alt="韩湘黎" />
+            <div class="profile-meta">
+              <div class="name">韩湘黎 <span class="role-pill">AI 产品经理实习</span></div>
+              <div class="school">中国农业大学（985/211）· 市场营销本科 · 可实习 3 个月 · 尽快到岗</div>
+            </div>
+          </div>
+          <h1>从第一现场的真实卡点出发，用<em>克制的智能</em>与<em>清晰的边界</em>把决定权交还给用户。</h1>
+          <p class="hero-desc">
+            这里汇总了我的 <strong>3 款核心产品</strong>与 <strong>3 款自研轻量工具</strong>。每个作品均支持页内即时试玩或新窗口打开独立拼音站点，附带真实验证记录与诚实边界，拒绝概念包装。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="openDemo('shixu')">▶ 立即沉浸试玩作品</button>
+          <a class="btn" href="assets/HanXiangli_Resume_V1.3.pdf" target="_blank" rel="noopener">📄 打开一页简历 PDF</a>
+          <a class="btn" href="mailto:hxlcauyy@gmail.com">✉ hxlcauyy@gmail.com</a>
+        </div>
+      </div>
+
+      <aside class="launcher">
+        <div>
+          <div class="launcher-head">
+            <span>Quick Launch · 6 款产品直达试玩</span>
+            <span style="color:#CBD5E1;font-weight:500;">点击即开</span>
+          </div>
+          <div class="launcher-list">
+            <div class="launch-item" onclick="openDemo('shixu')">
+              <div class="left"><strong>食序 FORKCAST</strong><small>校园 C+B 用餐决策与人工审批闭环</small></div>
+              <span class="launch-slug">shixu ▶</span>
+            </div>
+            <div class="launch-item" onclick="openDemo('lingban')">
+              <div class="left"><strong>灵伴 LINGBAN</strong><small>320ms 悬停查额度 + 浮光岛交互展示</small></div>
+              <span class="launch-slug">lingban ▶</span>
+            </div>
+            <div class="launch-item" onclick="openDemo('zhishi')">
+              <div class="left"><strong>知适 ZhiShi</strong><small>外刊精读实时支架与教师热力图示意</small></div>
+              <span class="launch-slug">zhishi ▶</span>
+            </div>
+            <div class="launch-item" onclick="openDemo('alidetu')">
+              <div class="left"><strong>阿莉的图 v1.2.2</strong><small>真实 ONNX 抠图 + 拼豆图纸导出 Web 版</small></div>
+              <span class="launch-slug">alidetu ▶</span>
+            </div>
+            <div class="launch-item" onclick="openDemo('maimaishili')">
+              <div class="left"><strong>麦麦食历</strong><small>「懂你 / 稳妥 / 惊喜」三方案点餐魔盒</small></div>
+              <span class="launch-slug">maimaishili ▶</span>
+            </div>
+            <div class="launch-item" onclick="openDemo('aliqiqiaoban')">
+              <div class="left"><strong>阿莉七巧板</strong><small>CAXA 车间板材排样与 DXF R12 导出</small></div>
+              <span class="launch-slug">aliqiqiaoban ▶</span>
+            </div>
+          </div>
+        </div>
+        <div class="launcher-foot">
+          <span>所有静态演示零冷启动</span>
+          <span>6/6 真实交互可体验</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Section 1: Core Products -->
+    <section id="core">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">01 · Core Products</div>
+          <h2>核心产品（三主作品）</h2>
+        </div>
+        <p>覆盖复杂业务决策闭环、端侧低打扰陪伴与 AI 教育人机协同三条产品线，重点呈现产品判断、AI 与规则边界及实证结果。</p>
+      </div>
+
+      <div class="core-grid">
+        <!-- 食序 -->
+        <article class="card">
+          <div class="card-visual">
+            <div class="visual-poster shixu">
+              <div class="poster-top"><span>shixu · C+B 决策协同</span><span>2026.11</span></div>
+              <div class="poster-main">售罄保留原意向<br/>审批驱动下一窗供给</div>
+              <div class="poster-chips">
+                <span class="poster-chip">18/18 情境 0 违规</span>
+                <span class="poster-chip">3 vs 0 份对照</span>
+                <span class="poster-chip">受控 MCP</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>食序 FORKCAST</h3>
+                <span class="card-role">独立项目 · 农客松决赛</span>
+              </div>
+              <p class="card-summary">从零构建高校学生与食堂双端协同系统：硬约束过滤、售罄可解释重规划、三类需求信号聚合与人工审批供给回流。</p>
+              <div class="proof-box">
+                <strong>AI 边界与实证：</strong>规则约束引擎 + 受控 MCP 契约；模拟环境 18 组边界 0 违规、78/78 HTTP 闭环、审批对照 3 vs 0 份生效（非校方实测部署）。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('shixu')">▶ 页内试玩</button>
+              <a class="btn sm" href="demos/shixu/index.html" target="_blank" rel="noopener">新窗打开 ↗</a>
+              <a class="btn sm" href="https://github.com/XiangLi0923/FORKCAST" target="_blank" rel="noopener">代码</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 灵伴 -->
+        <article class="card">
+          <div class="card-visual">
+            <img src="assets/thumb_lingban.png" alt="灵伴浮光岛挂灯实拍" />
+            <span class="card-badge">Windows v0.11.0-desktop.3</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>灵伴 LINGBAN</h3>
+                <span class="card-role">个人作品 · 持续迭代</span>
+              </div>
+              <p class="card-summary">克制收敛的低打扰 AI 工作陪伴：320ms 无焦点悬停直读官方 Codex 额度，休息时主动进浮光岛照料并带回一盏窗边之灯。</p>
+              <div class="proof-box">
+                <strong>隐私与实证：</strong>只读签名官方客户端、未知不编造、21/21 权限加密测试、45 项实机桌宠交互与 18 项存档无衰减验收通过。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('lingban')">▶ 交互体验</button>
+              <a class="btn sm" href="demos/lingban/index.html" target="_blank" rel="noopener">新窗打开 ↗</a>
+              <a class="btn sm" href="https://github.com/XiangLi0923/LINGBAN/releases/tag/v0.11.0-desktop.3" target="_blank" rel="noopener">下载</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 知适 -->
+        <article class="card">
+          <div class="card-visual">
+            <div class="visual-poster zhishi">
+              <div class="poster-top"><span>zhishi · AI 外刊精读</span><span>2026.10</span></div>
+              <div class="poster-main">原文不改，入口不同<br/>芝士 Taste：初味—温化—回甘</div>
+              <div class="poster-chips">
+                <span class="poster-chip">Spark Flow 81.6 分</span>
+                <span class="poster-chip">榜单第 16 名</span>
+                <span class="poster-chip">48H MVP</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>知适 ZhiShi</h3>
+                <span class="card-role">三人团队 · 策划与路演</span>
+              </div>
+              <p class="card-summary">保留原文与必练教学目标，按点词与作答行为确定性触发词义/长句支架，写作只检不代写，过程证据回流教师工作台。</p>
+              <div class="proof-box">
+                <strong>分工与边界：</strong>本人负责功能策划、学生端需求假设、背景故事与决赛路演；本页为个人案例交互示意（无正式学校试点）。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('zhishi')">▶ 交互示意</button>
+              <a class="btn sm" href="demos/zhishi/index.html" target="_blank" rel="noopener">新窗打开 ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: Other Self-built Tools -->
+    <section id="tools">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">02 · Self-Built Tools</div>
+          <h2>其他自研作品（三款可直接试用的真实 Web 工具）</h2>
+        </div>
+        <p>源自真实生活与传统车间现场的轻量实用工具，全部由本人完成需求定义、开发与对照回归，点击即可在浏览器真实操作。</p>
+      </div>
+
+      <div class="tools-grid">
+        <!-- 阿莉的图 -->
+        <article class="card">
+          <div class="card-visual">
+            <img src="assets/thumb_alidetu.png" alt="阿莉的图真实 ONNX 出图界面" />
+            <span class="card-badge">alidetu · 真实 ONNX Web 版</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>阿莉的图</h3>
+                <span class="card-role">AI 拼豆图纸 · v1.2.2</span>
+              </div>
+              <p class="card-summary">从 1688 差评立项的照片转拼豆图纸工具：端侧 U²-Net ONNX 抠图、404 缺模型边缘回退、CIELAB 色卡匹配与 PNG/CSV/JSON 导出。</p>
+              <div class="proof-box">
+                <strong>真实可试：</strong>直接在浏览器上传任意照片出图；同时附带 1.5× 回本 / &gt;3% 转化配套硬件开模闸门思考。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('alidetu')">▶ 直接试玩</button>
+              <a class="btn sm" href="demos/alidetu/index.html" target="_blank" rel="noopener">全屏打开 ↗</a>
+              <a class="btn sm" href="https://github.com/XiangLi0923/late-boy" target="_blank" rel="noopener">仓库</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 麦麦食历 -->
+        <article class="card">
+          <div class="card-visual">
+            <img src="assets/thumb_mcd.png" alt="麦麦食历三方案对比" />
+            <span class="card-badge">maimaishili · 离线实跑版</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>麦麦食历</h3>
+                <span class="card-role">轻量点餐决策工具</span>
+              </div>
+              <p class="card-summary">面向单次点单选择困难的“懂你、稳妥、惊喜”三方案选餐魔盒，清晰标注离线快照口径与未知营养字段，绝不编造热量。</p>
+              <div class="proof-box">
+                <strong>真实可试：</strong>320 组 Python/JS 跨端推荐零差异、45 组营养与价格口径一致，支持预算 0 空态与可复现随机种子。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('maimaishili')">▶ 直接试玩</button>
+              <a class="btn sm" href="demos/maimaishili/index.html" target="_blank" rel="noopener">全屏打开 ↗</a>
+              <a class="btn sm" href="https://github.com/XiangLi0923/MCD-Food-Calendar" target="_blank" rel="noopener">仓库</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 阿莉七巧板 -->
+        <article class="card">
+          <div class="card-visual">
+            <img src="assets/thumb_caxa.png" alt="阿莉七巧板二维排样界面" />
+            <span class="card-badge">aliqiqiaoban · 单文件工具</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title-row">
+                <h3>阿莉七巧板</h3>
+                <span class="card-role">CAXA 车间板材排样</span>
+              </div>
+              <p class="card-summary">针对机械加工厂离线免安装约束打造的矩形板材二维排样工具，支持 90° 旋转、2D/3D 预览、成本分摊与一键导出 DXF R12。</p>
+              <div class="proof-box">
+                <strong>真实可试：</strong>已根治余料面积重复统计缺陷并通过 115 组几何守恒验证；39 件 2 板默认样例一键可算可导出。
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn primary sm" onclick="openDemo('aliqiqiaoban')">▶ 直接试玩</button>
+              <a class="btn sm" href="demos/aliqiqiaoban/index.html" target="_blank" rel="noopener">全屏打开 ↗</a>
+              <a class="btn sm" href="https://github.com/XiangLi0923/caxa-sheet-nesting" target="_blank" rel="noopener">仓库</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Product Philosophy -->
+    <section id="philosophy">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">03 · How I Work</div>
+          <h2>我的产品习惯</h2>
+        </div>
+      </div>
+      <div class="pillar-grid">
+        <div class="pillar">
+          <div class="idx">01 / FIELD</div>
+          <h4>从第一现场找卡点</h4>
+          <p>无论是外卖骑手暖心驿站、食堂售罄窗口还是机加工厂车间，好需求长在真实受阻的人身上，而非流行概念里。</p>
+        </div>
+        <div class="pillar">
+          <div class="idx">02 / BOUNDARY</div>
+          <h4>划清 AI 与确定性边界</h4>
+          <p>需要生成和语义理解的地方用模型，需要零容错的地方用确定性约束，关键决策权始终留给人。</p>
+        </div>
+        <div class="pillar">
+          <div class="idx">03 / RESTRAINT</div>
+          <h4>克制收敛，先让一条链活下来</h4>
+          <p>敢于砍掉宏大设定与花哨功能，把体验收敛到用户愿意自然用起来、且不被打扰的最小闭环。</p>
+        </div>
+        <div class="pillar">
+          <div class="idx">04 / PROOF</div>
+          <h4>用对照与反例验收交付</h4>
+          <p>给 AI 写需求时把处境、选择、后果与验收标准一起写死；测过什么就说什么，绝不把模拟数据写成商业神话。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>
+        <h3>期待与你交流 AI 产品实习机会</h3>
+        <p>韩湘黎 · 中国农业大学 市场营销本科 · 可实习 3 个月 · 尽快到岗 · 电话 187 1980 6926 · 邮箱 hxlcauyy@gmail.com</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn primary" href="assets/HanXiangli_Resume_V1.3.pdf" target="_blank" rel="noopener">📄 下载一页简历 PDF</a>
+        <a class="btn" href="https://github.com/XiangLi0923" target="_blank" rel="noopener">GitHub 主页 ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Interactive Playground Modal -->
+  <div class="modal-backdrop" id="demoModal" role="dialog" aria-modal="true" aria-label="产品交互试玩窗口">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <div class="modal-tabs" id="modalTabs">
+          <button class="m-tab" data-slug="shixu">食序 shixu</button>
+          <button class="m-tab" data-slug="lingban">灵伴 lingban</button>
+          <button class="m-tab" data-slug="zhishi">知适 zhishi</button>
+          <button class="m-tab" data-slug="alidetu">阿莉的图 alidetu</button>
+          <button class="m-tab" data-slug="maimaishili">麦麦食历 maimaishili</button>
+          <button class="m-tab" data-slug="aliqiqiaoban">阿莉七巧板 aliqiqiaoban</button>
+        </div>
+        <div class="modal-right">
+          <a id="modalNewTab" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+          <button id="modalClose">关闭 ESC</button>
+        </div>
+      </div>
+      <iframe class="modal-iframe" id="demoFrame" title="产品交互预览"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const demos = {
+      shixu: 'demos/shixu/index.html',
+      lingban: 'demos/lingban/index.html',
+      zhishi: 'demos/zhishi/index.html',
+      alidetu: 'demos/alidetu/index.html',
+      maimaishili: 'demos/maimaishili/index.html',
+      aliqiqiaoban: 'demos/aliqiqiaoban/index.html'
+    };
+
+    const modal = document.getElementById('demoModal');
+    const frame = document.getElementById('demoFrame');
+    const newTabLink = document.getElementById('modalNewTab');
+
+    function openDemo(slug) {
+      const src = demos[slug] || demos.shixu;
+      frame.src = src;
+      newTabLink.href = src;
+      document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.slug === slug));
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDemo() {
+      modal.classList.remove('open');
+      frame.src = 'about:blank';
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.m-tab').forEach(b => b.addEventListener('click', () => openDemo(b.dataset.slug)));
+    document.getElementById('modalClose').addEventListener('click', closeDemo);
+    modal.addEventListener('click', e => { if (e.target === modal) closeDemo(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeDemo(); });
+  </script>
+</body>
+</html>
